@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Karyawan {
+  id         Int       @id @default(autoincrement())
+  nipeg      String    @unique
+  nama       String
+  email      String    @unique
+  password   String
+  role       Role      @default(KARYAWAN)
+  jabatan    String?
+  departemen String?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+  absensi    Absensi[]
+}
+
+enum Role {
+  ADMIN
+  KARYAWAN
+}
+
+model Shift {
+  id         Int       @id @default(autoincrement())
+  nama       String    @unique
+  jam_masuk  String
+  jam_keluar String
+  toleransi  Int       @default(15)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  absensi    Absensi[]
+}
+
+model Absensi {
+  id          Int           @id @default(autoincrement())
+  karyawan_id Int
+  shift_id    Int
+  tanggal     DateTime      @db.Date
+  jam_masuk   String?
+  jam_keluar  String?
+  status      StatusAbsensi @default(HADIR)
+  keterangan  String?
+  karyawan    Karyawan      @relation(fields: [karyawan_id], references: [id])
+  shift       Shift         @relation(fields: [shift_id], references: [id])
+  created_at  DateTime      @default(now())
+  updated_at  DateTime      @updatedAt
+
+  @@unique([karyawan_id, tanggal])
+}
+
+enum StatusAbsensi {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+  ABSEN
+}
